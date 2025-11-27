@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quilt.example.com/schemas/resource.spec.v1.json",
+  "title": "ResourceSpec",
+  "description": "Canonical spec for a Quilt resource, matching ResourceSpec in resources.ts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["identity", "classification", "lifecycle"],
+  "properties": {
+    "identity": {
+      "$ref": "#/$defs/ResourceIdentity"
+    },
+    "ownership": {
+      "$ref": "#/$defs/ResourceOwnership"
+    },
+    "classification": {
+      "$ref": "#/$defs/ResourceClassification"
+    },
+    "addressing": {
+      "$ref": "#/$defs/ResourceAddressing"
+    },
+    "lifecycle": {
+      "$ref": "#/$defs/ResourceLifecycle"
+    },
+    "networking": {
+      "$ref": "#/$defs/ResourceNetworking"
+    },
+    "relations": {
+      "$ref": "#/$defs/ResourceRelations"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ResourceMetadata"
+    }
+  },
+
+  "$defs": {
+    "UUID": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "UUID for the resource identity; may be null for discovered/ephemeral resources."
+    },
+
+    /* ---------- IDENTITY ---------- */
+
+    "ResourceIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "slug"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+          "description": "URL-safe identifier for the resource."
+        },
+        "hostname": {
+          "type": ["string", "null"]
+        },
+        "fqdn": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+
+    /* ---------- OWNERSHIP ---------- */
+
+    "ResourceOwnership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "owner_org": {
+          "type": ["string", "null"],
+          "description": "Org/tenant identifier. For v1 this will usually be 'default'."
+        },
+        "owner_user": {
+          "type": ["string", "null"]
+        },
+        "user_whitelist": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional explicit allow-list of users who can see/manage this resource."
+        }
+      }
+    },
+
+    /* ---------- CLASSIFICATION ---------- */
+
+    "ResourceClassification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_kind", "labels", "type"],
+      "properties": {
+        "primary_kind": {
+          "type": "string",
+          "description": "Strict enum backed by the Kind registry (e.g. 'switch', 'vm', 'container', ...)."
+        },
+        "labels": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Free-form labels/classifications (e.g. ['network', 'core', 'lab'])."
+        },
+        "role": {
+          "type": ["string", "null"],
+          "description": "Functional role (core, access, db, auth, ingress, ...)."
+        },
+        "type": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vendor", "model", "platform", "version"],
+          "properties": {
+            "vendor": {
+              "type": ["string", "null"],
+              "description": "Vendor / manufacturer (e.g. 'Ubiquiti')."
+            },
+            "model": {
+              "type": ["string", "null"],
+              "description": "Product/model name (e.g. 'USW-Pro-48-PoE')."
+            },
+            "platform": {
+              "type": ["string", "null"],
+              "description": "Logical platform or OS (e.g. 'unifi', 'proxmox', 'truenas')."
+            },
+            "version": {
+              "type": ["string", "null"],
+              "description": "Software/firmware version."
+            }
+          }
+        }
+      }
+    },
+
+    /* ---------- ADDRESSING ---------- */
+
+    "ResourceAddressingLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "site": {
+          "type": ["string", "null"]
+        },
+        "room": {
+          "type": ["string", "null"]
+        },
+        "rack": {
+          "type": ["string", "null"]
+        },
+        "position": {
+          "type": ["string", "null"],
+          "description": "Rack position, e.g. 'U20-U22'."
+        },
+        "geo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "lat": {
+              "type": ["number", "null"]
+            },
+            "lon": {
+              "type": ["number", "null"]
+            }
+          }
+        }
+      }
+    },
+
+    "ResourceEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "protocol", "address"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable endpoint identifier (e.g. 'mgmt-ssh')."
+        },
+        "protocol": {
+          "type": "string",
+          "description": "Protocol used: ssh, https, snmp, ipmi, redfish, etc."
+        },
+        "address": {
+          "type": "string",
+          "description": "Endpoint address, e.g. '192.168.20.10:22' or 'sw1.lab.home:443'."
+        },
+        "purpose": {
+          "type": ["string", "null"],
+          "description": "Purpose of this endpoint, e.g. 'mgmt', 'data', 'oob'."
+        },
+        "preferred": {
+          "type": ["boolean", "null"],
+          "description": "Whether this is the preferred endpoint for the given protocol/purpose."
+        }
+      }
+    },
+
+    "ResourceAddressing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "location": {
+          "$ref": "#/$defs/ResourceAddressingLocation"
+        },
+        "endpoints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ResourceEndpoint" },
+          "default": []
+        }
+      }
+    },
+
+    /* ---------- LIFECYCLE ---------- */
+
+    "ResourceLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["discovered", "active", "draining", "retired"]
+        },
+        "added_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "activated_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "notes": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+
+    /* ---------- NETWORKING ---------- */
+
+    "ResourceInterface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Interface name (e.g. 'eth0', 'port1')."
+        },
+        "mac": {
+          "type": ["string", "null"]
+        },
+        "speed": {
+          "type": ["string", "null"],
+          "description": "Interface speed (e.g. '1G', '10G')."
+        },
+        "enabled": {
+          "type": ["boolean", "null"]
+        },
+        "admin_state": {
+          "type": ["string", "null"],
+          "enum": ["up", "down", "unknown", null]
+        },
+        "oper_state": {
+          "type": ["string", "null"],
+          "enum": ["up", "down", "unknown", null]
+        }
+      }
+    },
+
+    "ResourceNetworking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "addresses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "IP addresses associated with the resource.",
+          "default": []
+        },
+        "vlans": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "VLAN IDs the resource participates in.",
+          "default": []
+        },
+        "interfaces": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ResourceInterface" },
+          "default": []
+        }
+      }
+    },
+
+    /* ---------- RELATIONS (family / topology) ---------- */
+
+    "ResourceRelations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "parent_id": {
+          "type": ["string", "null"],
+          "description": "Logical parent resource (e.g. chassis for a module, switch for a port)."
+        },
+        "children_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Logical children resources (e.g. ports belonging to a switch).",
+          "default": []
+        },
+        "upstream_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Resources this one depends on / receives from (e.g. upstream switches).",
+          "default": []
+        },
+        "downstream_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Resources that depend on this one (e.g. hosts connected to a switch).",
+          "default": []
+        }
+      }
+    },
+
+    /* ---------- METADATA ---------- */
+
+    "ResourceMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "environment": {
+          "type": ["string", "null"],
+          "description": "Environment classification (prod, stage, lab, dev, ...)."
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "notes": {
+          "type": ["string", "null"]
+        },
+        "source": {
+          "type": ["string", "null"],
+          "description": "Provenance of this spec: 'manual', 'discovery', 'import', etc."
+        }
+      }
+    }
+  }
+}

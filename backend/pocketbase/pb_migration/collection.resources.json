@@ -1,0 +1,85 @@
+{
+  "id": "resources",
+  "name": "resources",
+  "type": "base",
+  "system": false,
+  "schema": [
+    {
+      "id": "spec",
+      "name": "spec",
+      "type": "json",
+      "system": false,
+      "required": true,
+      "unique": false,
+      "options": {}
+    },
+    {
+      "id": "primary_kind",
+      "name": "primary_kind",
+      "type": "select",
+      "system": false,
+      "required": true,
+      "unique": false,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "switch",
+          "router",
+          "ap",
+          "vm",
+          "container",
+          "host",
+          "service",
+          "db",
+          "connector",
+          "storage"
+        ]
+      }
+    },
+    {
+      "id": "lifecycle_state",
+      "name": "lifecycle_state",
+      "type": "select",
+      "system": false,
+      "required": true,
+      "unique": false,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "discovered",
+          "active",
+          "draining",
+          "retired"
+        ]
+      }
+    },
+    {
+      "id": "health_status",
+      "name": "health_status",
+      "type": "select",
+      "system": false,
+      "required": true,
+      "unique": false,
+      "options": {
+        "maxSelect": 1,
+        "values": [
+          "healthy",
+          "warning",
+          "critical",
+          "unknown"
+        ]
+      }
+    }
+  ],
+  "indexes": [
+    "CREATE INDEX `idx_resources_primary_kind` ON `resources` (`primary_kind`)",
+    "CREATE INDEX `idx_resources_lifecycle_state` ON `resources` (`lifecycle_state`)",
+    "CREATE INDEX `idx_resources_health_status` ON `resources` (`health_status`)"
+  ],
+  "options": {},
+  "listRule": "",
+  "viewRule": "",
+  "createRule": "",
+  "updateRule": "",
+  "deleteRule": ""
+}

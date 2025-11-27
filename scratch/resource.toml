@@ -1,0 +1,188 @@
+###############################################
+# ResourceSpec TOML Template (v1)
+#
+# Everything here becomes `spec` on the Resource.
+# Platform-level fields (primary_kind_id, relations, etc)
+# are derived from this, not stored directly in TOML.
+###############################################
+
+###############################################
+# 1. IDENTITY (REQUIRED)
+###############################################
+
+[identity]
+# REQUIRED: Human-readable name for this resource
+name = "Core Switch 1"
+
+# REQUIRED: Slug (URL/path friendly, unique within your org)
+slug = "core-sw1"
+
+# OPTIONAL: External or alternate ID (e.g., asset tag)
+id = "asset-12345"
+
+# OPTIONAL: Hostname as the device identifies itself
+hostname = "core-sw1"
+
+# OPTIONAL: Fully qualified domain name
+fqdn = "core-sw1.lab.home"
+
+
+###############################################
+# 2. OWNERSHIP (OPTIONAL for homelab v1)
+###############################################
+
+[ownership]
+# OPTIONAL: Owning organization / team
+owner_org = "homelab"
+
+# OPTIONAL: Owning user / primary contact
+owner_user = "alex"
+
+# OPTIONAL: Explicit whitelist of users allowed to see/control
+user_whitelist = ["alex"]
+
+
+###############################################
+# 3. CLASSIFICATION (REQUIRED)
+###############################################
+
+[classification]
+# REQUIRED: Primary kind (must match an existing Kind.id in PB/kinds)
+# Examples: "switch", "vm", "container", "host", "service", "db", "connector", "storage"
+primary_kind = "switch"
+
+# OPTIONAL: Labels/tags used for grouping and filters
+labels = ["network", "core", "rack-01"]
+
+# OPTIONAL: Role of this resource in your world
+# e.g., "core-switch", "edge-switch", "db-primary", "k8s-node"
+role = "core-switch"
+
+# OPTIONAL: Type details (vendor/platform/firmware/etc)
+[classification.type]
+vendor   = "Ubiquiti"
+model    = "USW-Pro-48-PoE"
+platform = "unifi"
+version  = "6.5.54"   # firmware/OS/hypervisor version
+
+
+###############################################
+# 4. ADDRESSING (OPTIONAL BUT RECOMMENDED)
+###############################################
+
+[addressing]
+
+  # OPTIONAL: Physical / logical location
+  [addressing.location]
+  site     = "HomeLab"
+  room     = "Basement Rack Room"
+  rack     = "RACK-01"
+  position = "U20-U22"
+
+    # OPTIONAL: Geolocation (useful if multi-site)
+    [addressing.location.geo]
+    lat = 41.1234
+    lon = -73.5678
+
+  # OPTIONAL: Endpoints (mgmt, APIs, etc.)
+  # You can define as many [[addressing.endpoints]] blocks as you like
+
+  [[addressing.endpoints]]
+  id        = "mgmt-https"
+  protocol  = "https"
+  address   = "192.168.20.10:443"
+  purpose   = "mgmt"
+  preferred = true
+
+  [[addressing.endpoints]]
+  id        = "ssh"
+  protocol  = "ssh"
+  address   = "192.168.20.10:22"
+  purpose   = "mgmt"
+  preferred = false
+
+
+###############################################
+# 5. LIFECYCLE (REQUIRED: state)
+###############################################
+
+[lifecycle]
+# REQUIRED: "discovered" | "active" | "draining" | "retired"
+state = "active"
+
+# OPTIONAL: Timestamps in ISO 8601 (or left empty for importer to fill)
+added_at     = "2025-11-22T01:23:45Z"
+activated_at = "2025-11-22T02:00:00Z"
+
+# OPTIONAL: Free-form notes
+notes = "Imported from initial Unifi discovery."
+
+
+###############################################
+# 6. NETWORKING (OPTIONAL, BUT IMPORTANT FOR NETWORK GEAR)
+###############################################
+
+[networking]
+# OPTIONAL: Flat list of known IP addresses belonging to this resource
+addresses = ["192.168.20.10"]
+
+# OPTIONAL: VLANs known to be local or significant for this resource
+vlans = [20, 30]
+
+# OPTIONAL: Interfaces (each NIC, port, or logical interface)
+# One block per interface:
+
+[[networking.interfaces]]
+name        = "port1"
+mac         = "b4:fb:e4:00:11:01"
+speed       = "10G"
+enabled     = true
+admin_state = "up"      # "up" | "down" | "unknown"
+oper_state  = "up"      # "up" | "down" | "unknown"
+
+[[networking.interfaces]]
+name        = "port2"
+mac         = "b4:fb:e4:00:11:02"
+speed       = "10G"
+enabled     = true
+admin_state = "up"
+oper_state  = "down"
+
+
+###############################################
+# 7. RELATIONS (OPTIONAL IN TOML)
+#
+# IMPORTANT:
+# In PocketBase, you already modeled parent/children/upstream/downstream
+# as RELATION FIELDS on the resources collection.
+#
+# This section exists so TOML → importer → PB can:
+#   - map these IDs to PB resource relations, or
+#   - leave them empty and let discovery or UI fill them in.
+###############################################
+
+[relations]
+# OPTIONAL: The ID (slug or external ID) of the parent resource, if any.
+# Example: for a port: parent = "core-sw1"
+parent = ""
+
+# OPTIONAL: Children IDs (slugs or external IDs) — can be omitted for switches
+children = []
+
+# OPTIONAL: Upstream resource IDs (what this resource sends traffic *toward*)
+# e.g. a TOR switch might have upstream = ["core-sw1"]
+upstream = []
+
+# OPTIONAL: Downstream resource IDs (what depends on this resource)
+downstream = []
+
+
+###############################################
+# 8. METADATA (OPTIONAL)
+###############################################
+
+[metadata]
+environment = "lab"       # "prod", "staging", "lab", etc.
+tags        = ["unifi", "10g", "aggregation"]
+notes       = "Main aggregation switch for rack."
+source      = "manual"    # "manual", "unifi-import", "snmp-discovery", etc.
