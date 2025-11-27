@@ -1,4 +1,5 @@
 <img width="1280" height="640" alt="quilt-banner" src="https://github.com/user-attachments/assets/001a6910-d412-4b69-adc7-e2dd9ef61a55" />
+
 # QUILT
 A platform to connect diverse homelab resources into a single unified control and visibility framework. The "Single Pane of Glass" for server racks made with things you find in enterprise dumpsters on decom day.
 
@@ -12,10 +13,10 @@ So I loaded up Stylus and Tampermonkey, rolled up my sleeves (literally, because
 
 And then I realized that by the time I built hooks and parsers for every existing function, deconstructed and rebuilt all of the individual non-templated screens, and got it all working, I could have built something better from scratch that did all of this but for EVERY device in my stack, not just this one ancient switch. So... Quilt, a single Unifi-inspired fabric/pane of glass platform to unify garbage which shouldn't still be running but somehow still is.
 
-# SYNOPSIS 📖
+## SYNOPSIS 📖
 **What can I do with this?** Control every resource on your homelab, home server, home nas, home datacenter, etc. network from things so old they don't understand HTTP to the latest consumer hotness from Ubiquiti, all in a modular, extendable way that allows anyone to quickly spin up a connector and share it with the community.
 
-# UNIQUE VALUE PROPOSITION 💶
+## UNIQUE VALUE PROPOSITION 💶
 **Why should I run this and not the other tools that already exist?** Good question! Because ...
 
 > [!IMPORTANT]
@@ -26,31 +27,31 @@ And then I realized that by the time I built hooks and parsers for every existin
 >* ... Quilt is, and will always be, MIT-licensed FOSS, and wil always attempt to keep up with best practices for security, accessibility, and functionality. There will never be a paywall or feature gap for critical services like SSO.
 >* ... it's free. Duh.
 
-# COMPARISON 🏁
+## COMPARISON 🏁
 TBD
 
-# DEFAULT SETTINGS 🗃️
+## DEFAULT SETTINGS 🗃️
 | Parameter | Value | Description |
 | --- | --- | --- |
 | `TBD` | tbd | tbd |
 
-# ENVIRONMENT 📝
+## ENVIRONMENT 📝
 | Parameter | Value | Default |
 | --- | --- | --- |
 | `tbd` | tbd | tbd |
 
-# SOURCE 💾
+## SOURCE 💾
 * [stunt-and-gimmicks-alex/quilt](https://github.com/stunt-and-gimmicks-alex/quilt)
 
-# GENERAL TIPS 📌
+## GENERAL TIPS 📌
 > [!TIP]
 >* TBD
 
-# CAUTION ⚠️
+## CAUTION ⚠️
 > [!CAUTION]
 >* TBD
 
-# ACKNOWLEDGEMENTS 🍻
+## ACKNOWLEDGEMENTS 🍻
 Cheers to...
 > [!CAUTION]
 >* [11notes](https://github.com/11notes), for the excellent README.md template and for the obsessive Reddit posts on security and optimization that helped guide me on my homelab journey
